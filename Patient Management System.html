@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Patient Management System</title>
+    <style>
+         :root {
+            --bg: #f3f7f6;
+            --sf: #fff;
+            --tx: #14262b;
+            --mu: #5d7479;
+            --ac: #0f766e;
+            --ac2: #e6f4f1;
+            --bd: #d5e2e0;
+            --dg: #b42318;
+            --sh: #eef3f2;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+        
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0e1a1c;
+                --sf: #152427;
+                --tx: #e6f0ef;
+                --mu: #8fa8ab;
+                --ac: #3fc1b2;
+                --ac2: #18383a;
+                --bd: #274044;
+                --dg: #ff8a80;
+                --sh: #1b2f32
+            }
+        }
+        
+        :root[data-theme="dark"] {
+            --bg: #0e1a1c;
+            --sf: #152427;
+            --tx: #e6f0ef;
+            --mu: #8fa8ab;
+            --ac: #3fc1b2;
+            --ac2: #18383a;
+            --bd: #274044;
+            --dg: #ff8a80;
+            --sh: #1b2f32
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 15px/1.5 "Segoe UI", system-ui, Arial, sans-serif
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--sf);
+            border-bottom: 1px solid var(--bd);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+        
+        h1 {
+            font-size: 18px;
+            margin: 0
+        }
+        
+        main {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 16px
+        }
+        
+        .card {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px
+        }
+        
+        .stat {
+            background: var(--sf);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 12px
+        }
+        
+        .stat b {
+            font-size: 24px;
+            color: var(--ac);
+            display: block
+        }
+        
+        .stat span {
+            color: var(--mu);
+            font-size: 13px
+        }
+        
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--mu);
+            margin-bottom: 3px
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid var(--bd);
+            border-radius: 7px;
+            background: var(--bg);
+            color: var(--tx);
+            font: inherit
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus,
+        button:focus-visible {
+            outline: 2px solid var(--ac);
+            outline-offset: 1px
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px
+        }
+        
+        button {
+            padding: 9px 14px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--ac);
+            color: #fff;
+            font: inherit;
+            cursor: pointer
+        }
+        
+        button.ghost {
+            background: var(--ac2);
+            color: var(--ac)
+        }
+        
+        button.del {
+            background: transparent;
+            color: var(--dg);
+            padding: 4px 8px
+        }
+        
+        button.sm {
+            padding: 4px 9px;
+            font-size: 13px
+        }
+        
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 12px
+        }
+        
+        .tw {
+            overflow-x: auto
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px
+        }
+        
+        th,
+        td {
+            text-align: left;
+            padding: 9px 8px;
+            border-bottom: 1px solid var(--bd);
+            vertical-align: top
+        }
+        
+        th {
+            color: var(--mu);
+            font-weight: 600;
+            font-size: 13px
+        }
+        
+        .badge {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 12px;
+            background: var(--ac2);
+            color: var(--ac)
+        }
+        
+        .badge.Discharged {
+            background: var(--sh);
+            color: var(--mu)
+        }
+        
+        .badge.Critical {
+            background: #fde7e5;
+            color: #b42318
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px
+        }
+        
+        .tabs button {
+            background: var(--sf);
+            color: var(--tx);
+            border: 1px solid var(--bd)
+        }
+        
+        .tabs button.on {
+            background: var(--ac);
+            color: #fff;
+            border-color: var(--ac)
+        }
+        
+        .login {
+            max-width: 340px;
+            margin: 12vh auto;
+            padding: 0 16px
+        }
+        
+        .err {
+            color: var(--dg);
+            font-size: 13px;
+            min-height: 18px
+        }
+        
+        .hide {
+            display: none
+        }
+        
+        .empty {
+            color: var(--mu);
+            padding: 18px;
+            text-align: center
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="loginView" class="login">
+        <div class="card">
+            <h1>Patient Management System</h1>
+            <p style="color:var(--mu);margin-top:4px">Sign in to continue. Demo: admin / admin123</p>
+            <label for="u">Username</label><input id="u" autocomplete="username">
+            <div style="height:10px"></div>
+            <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+            <div class="err" id="lerr"></div>
+            <button onclick="login()" style="width:100%">Sign in</button>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appView" class="hide">
+        <header>
+            <h1>Patient Management System</h1><button class="ghost sm" onclick="logout()">Log out</button></header>
+        <main>
+            <div class="stats">
+                <div class="stat"><b id="sTotal">0</b><span>Total patients</span></div>
+                <div class="stat"><b id="sAdm">0</b><span>Admitted</span></div>
+                <div class="stat"><b id="sCrit">0</b><span>Critical</span></div>
+                <div class="stat"><b id="sApp">0</b><span>Upcoming appointments</span></div>
+            </div>
+
+            <div class="tabs">
+                <button id="tP" class="on" onclick="tab('P')">Patients</button>
+                <button id="tA" onclick="tab('A')">Appointments</button>
+            </div>
+
+            <!-- PATIENTS -->
+            <section id="secP">
+                <div class="card">
+                    <h2 id="pTitle" style="font-size:16px;margin:0 0 12px">Add patient</h2>
+                    <input type="hidden" id="pid">
+                    <div class="grid">
+                        <div><label for="pn">Full name</label><input id="pn"></div>
+                        <div><label for="pa">Age</label><input id="pa" type="number" min="0" max="120"></div>
+                        <div><label for="pg">Gender</label><select id="pg"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                        <div><label for="pph">Phone</label><input id="pph" inputmode="tel"></div>
+                        <div><label for="pb">Blood group</label><select id="pb"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+                        <div><label for="ps">Status</label><select id="ps"><option>Outpatient</option><option>Admitted</option><option>Critical</option><option>Discharged</option></select></div>
+                    </div>
+                    <div style="margin-top:12px"><label for="pd">Diagnosis / notes</label><textarea id="pd" rows="2"></textarea></div>
+                    <div class="err" id="perr"></div>
+                    <div class="row"><button onclick="savePatient()">Save patient</button><button class="ghost" onclick="resetForm()">Clear</button></div>
+                </div>
+
+                <div class="card">
+                    <div class="row" style="margin-top:0">
+                        <input id="q" placeholder="Search by name, phone or diagnosis" oninput="renderPatients()" style="flex:1;min-width:200px">
+                        <select id="fs" onchange="renderPatients()" style="width:auto"><option value="">All statuses</option><option>Outpatient</option><option>Admitted</option><option>Critical</option><option>Discharged</option></select>
+                    </div>
+                    <div class="tw" style="margin-top:10px">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Age / Sex</th>
+                                    <th>Phone</th>
+                                    <th>Blood</th>
+                                    <th>Status</th>
+                                    <th>Diagnosis</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="pBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APPOINTMENTS -->
+            <section id="secA" class="hide">
+                <div class="card">
+                    <h2 style="font-size:16px;margin:0 0 12px">Book appointment</h2>
+                    <div class="grid">
+                        <div><label for="ap">Patient</label><select id="ap"></select></div>
+                        <div><label for="ad">Doctor</label><input id="ad" placeholder="Dr. name"></div>
+                        <div><label for="adt">Date</label><input id="adt" type="date"></div>
+                        <div><label for="atm">Time</label><input id="atm" type="time"></div>
+                    </div>
+                    <div style="margin-top:12px"><label for="ar">Reason</label><input id="ar"></div>
+                    <div class="err" id="aerr"></div>
+                    <div class="row"><button onclick="saveAppt()">Book appointment</button></div>
+                </div>
+                <div class="card">
+                    <div class="tw">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="aBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ---------- Storage (try/catch guarded; falls back to memory) ----------
+        var mem = {};
+
+        function load(k, d) {
+            try {
+                var v = localStorage.getItem(k);
+                if (v) return JSON.parse(v);
+            } catch (e) {
+                if (mem[k]) return mem[k];
+            }
+            return d;
+        }
+
+        function save(k, v) {
+            mem[k] = v;
+            try {
+                localStorage.setItem(k, JSON.stringify(v));
+            } catch (e) {}
+        }
+
+        var patients = load('pms_patients', []);
+        var appts = load('pms_appts', []);
+        var session = false;
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[c];
+            });
+        }
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        // ---------- Login (demo only: no real security in browser code) ----------
+        function login() {
+            if ($('u').value.trim() === 'admin' && $('p').value === 'admin123') {
+                session = true;
+                $('loginView').classList.add('hide');
+                $('appView').classList.remove('hide');
+                render();
+            } else {
+                $('lerr').textContent = 'Wrong username or password.';
+            }
+        }
+
+        function logout() {
+            session = false;
+            $('appView').classList.add('hide');
+            $('loginView').classList.remove('hide');
+            $('p').value = '';
+            $('lerr').textContent = '';
+        }
+        $('p').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') login();
+        });
+
+        // ---------- Tabs ----------
+        function tab(t) {
+            $('secP').classList.toggle('hide', t !== 'P');
+            $('secA').classList.toggle('hide', t !== 'A');
+            $('tP').classList.toggle('on', t === 'P');
+            $('tA').classList.toggle('on', t === 'A');
+        }
+
+        // ---------- Patients ----------
+        function nextId() {
+            var n = patients.reduce(function(m, p) {
+                return Math.max(m, parseInt(p.id.slice(1)) || 0);
+            }, 0);
+            return 'P' + String(n + 1).padStart(3, '0');
+        }
+
+        function savePatient() {
+            var name = $('pn').value.trim(),
+                age = parseInt($('pa').value),
+                phone = $('pph').value.trim();
+            if (!name) {
+                $('perr').textContent = 'Enter the patient name.';
+                return;
+            }
+            if (isNaN(age) || age < 0 || age > 120) {
+                $('perr').textContent = 'Enter an age between 0 and 120.';
+                return;
+            }
+            if (!/^[0-9+\-\s]{7,15}$/.test(phone)) {
+                $('perr').textContent = 'Enter a valid phone number (7-15 digits).';
+                return;
+            }
+            $('perr').textContent = '';
+            var data = {
+                name: name,
+                age: age,
+                gender: $('pg').value,
+                phone: phone,
+                blood: $('pb').value,
+                status: $('ps').value,
+                diagnosis: $('pd').value.trim()
+            };
+            var id = $('pid').value;
+            if (id) {
+                var i = patients.findIndex(function(p) {
+                    return p.id === id;
+                });
+                patients[i] = Object.assign({
+                    id: id
+                }, data);
+            } else {
+                patients.push(Object.assign({
+                    id: nextId()
+                }, data));
+            }
+            save('pms_patients', patients);
+            resetForm();
+            render();
+        }
+
+        function editPatient(id) {
+            var p = patients.find(function(x) {
+                return x.id === id;
+            });
+            if (!p) return;
+            $('pid').value = p.id;
+            $('pn').value = p.name;
+            $('pa').value = p.age;
+            $('pg').value = p.gender;
+            $('pph').value = p.phone;
+            $('pb').value = p.blood;
+            $('ps').value = p.status;
+            $('pd').value = p.diagnosis;
+            $('pTitle').textContent = 'Edit patient ' + p.id;
+            window.scrollTo(0, 0);
+        }
+
+        function deletePatient(id) {
+            if (!confirm('Delete patient ' + id + ' and their appointments?')) return;
+            patients = patients.filter(function(p) {
+                return p.id !== id;
+            });
+            appts = appts.filter(function(a) {
+                return a.pid !== id;
+            });
+            save('pms_patients', patients);
+            save('pms_appts', appts);
+            render();
+        }
+
+        function resetForm() {
+            ['pid', 'pn', 'pa', 'pph', 'pd'].forEach(function(i) {
+                $(i).value = '';
+            });
+            $('pg').selectedIndex = 0;
+            $('pb').selectedIndex = 0;
+            $('ps').selectedIndex = 0;
+            $('pTitle').textContent = 'Add patient';
+            $('perr').textContent = '';
+        }
+
+        function renderPatients() {
+            var q = $('q').value.toLowerCase(),
+                fs = $('fs').value;
+            var list = patients.filter(function(p) {
+                return (!fs || p.status === fs) && (!q || (p.name + ' ' + p.phone + ' ' + p.diagnosis).toLowerCase().indexOf(q) > -1);
+            });
+            $('pBody').innerHTML = list.length ? list.map(function(p) {
+                return '<tr><td>' + esc(p.id) + '</td><td>' + esc(p.name) + '</td><td>' + p.age + ' / ' + esc(p.gender) + '</td><td>' + esc(p.phone) +
+                    '</td><td>' + esc(p.blood) + '</td><td><span class="badge ' + esc(p.status) + '">' + esc(p.status) + '</span></td><td>' + esc(p.diagnosis) +
+                    '</td><td style="white-space:nowrap"><button class="ghost sm" onclick="editPatient(\'' + p.id + '\')">Edit</button> <button class="del sm" onclick="deletePatient(\'' + p.id + '\')">Delete</button></td></tr>';
+            }).join('') : '<tr><td colspan="8" class="empty">No patients found. Add one using the form above.</td></tr>';
+        }
+
+        // ---------- Appointments ----------
+        function saveAppt() {
+            var pid = $('ap').value,
+                doc = $('ad').value.trim(),
+                d = $('adt').value,
+                t = $('atm').value;
+            if (!pid) {
+                $('aerr').textContent = 'Add a patient first, then book.';
+                return;
+            }
+            if (!doc || !d || !t) {
+                $('aerr').textContent = 'Enter doctor, date and time.';
+                return;
+            }
+            if (appts.some(function(a) {
+                    return a.doctor.toLowerCase() === doc.toLowerCase() && a.date === d && a.time === t && a.status === 'Scheduled';
+                })) {
+                $('aerr').textContent = 'This doctor already has an appointment at that time.';
+                return;
+            }
+            $('aerr').textContent = '';
+            appts.push({
+                id: Date.now(),
+                pid: pid,
+                doctor: doc,
+                date: d,
+                time: t,
+                reason: $('ar').value.trim(),
+                status: 'Scheduled'
+            });
+            save('pms_appts', appts);
+            $('ad').value = '';
+            $('ar').value = '';
+            render();
+        }
+
+        function setAppt(id, st) {
+            var a = appts.find(function(x) {
+                return x.id === id;
+            });
+            if (a) a.status = st;
+            save('pms_appts', appts);
+            render();
+        }
+
+        function delAppt(id) {
+            appts = appts.filter(function(a) {
+                return a.id !== id;
+            });
+            save('pms_appts', appts);
+            render();
+        }
+
+        function renderAppts() {
+            var cur = $('ap').value;
+            $('ap').innerHTML = patients.map(function(p) {
+                return '<option value="' + p.id + '">' + esc(p.id + ' - ' + p.name) + '</option>';
+            }).join('');
+            if (cur) $('ap').value = cur;
+            var sorted = appts.slice().sort(function(a, b) {
+                return (a.date + a.time).localeCompare(b.date + b.time);
+            });
+            $('aBody').innerHTML = sorted.length ? sorted.map(function(a) {
+                var p = patients.find(function(x) {
+                    return x.id === a.pid;
+                });
+                return '<tr><td>' + esc(a.date) + '</td><td>' + esc(a.time) + '</td><td>' + esc(p ? p.name : a.pid) + '</td><td>' + esc(a.doctor) + '</td><td>' + esc(a.reason) +
+                    '</td><td><span class="badge">' + esc(a.status) + '</span></td><td style="white-space:nowrap">' +
+                    (a.status === 'Scheduled' ? '<button class="ghost sm" onclick="setAppt(' + a.id + ',\'Completed\')">Complete</button> <button class="ghost sm" onclick="setAppt(' + a.id + ',\'Cancelled\')">Cancel</button> ' : '') +
+                    '<button class="del sm" onclick="delAppt(' + a.id + ')">Delete</button></td></tr>';
+            }).join('') : '<tr><td colspan="7" class="empty">No appointments yet.</td></tr>';
+        }
+
+        // ---------- Dashboard ----------
+        function render() {
+            $('sTotal').textContent = patients.length;
+            $('sAdm').textContent = patients.filter(function(p) {
+                return p.status === 'Admitted';
+            }).length;
+            $('sCrit').textContent = patients.filter(function(p) {
+                return p.status === 'Critical';
+            }).length;
+            $('sApp').textContent = appts.filter(function(a) {
+                return a.status === 'Scheduled';
+            }).length;
+            renderPatients();
+            renderAppts();
+        }
+    </script>
+</body>
+
+</html>
